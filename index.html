@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HUSTLE RISE - Entrepreneurship Mindset Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-green: #39FF14;
+            --neon-pink: #FF2E63;
+            --dark-bg: #0a0a0a;
+            --card-bg: #141414;
+            --text-light: #f0f0f0;
+            --gold: #FFD700;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(57, 255, 20, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(57, 255, 20, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--card-bg);
+            border: 1px solid rgba(57, 255, 20, 0.2);
+            border-radius: 8px;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 15px 10px;
+            background: rgba(57, 255, 20, 0.05);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            background: rgba(57, 255, 20, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            color: var(--neon-green);
+            text-shadow: 0 0 20px rgba(57, 255, 20, 0.5);
+        }
+
+        .stat-value.money::before {
+            content: '$';
+        }
+
+        .stat-value.negative {
+            color: var(--neon-pink);
+            text-shadow: 0 0 20px rgba(255, 46, 99, 0.5);
+        }
+
+        /* Title */
+        .game-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(48px, 12vw, 80px);
+            text-align: center;
+            letter-spacing: 8px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--neon-green), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(57, 255, 20, 0.3)); }
+            to { filter: drop-shadow(0 0 40px rgba(57, 255, 20, 0.6)); }
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 4px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 40px;
+        }
+
+        /* Week/Day Display */
+        .week-display {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .week-number {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 18px;
+            color: var(--gold);
+            letter-spacing: 3px;
+        }
+
+        /* Main Game Card */
+        .game-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(57, 255, 20, 0.2);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-pink), var(--gold));
+        }
+
+        .scenario-tag {
+            display: inline-block;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            background: rgba(57, 255, 20, 0.1);
+            border: 1px solid var(--neon-green);
+            border-radius: 20px;
+            color: var(--neon-green);
+            margin-bottom: 20px;
+        }
+
+        .scenario-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 32px;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .scenario-text {
+            font-size: 14px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+        }
+
+        /* Choice Buttons */
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background: rgba(57, 255, 20, 0.05);
+            border: 1px solid rgba(57, 255, 20, 0.3);
+            border-radius: 8px;
+            padding: 20px 25px;
+            color: var(--text-light);
+            font-family: 'Space Mono', monospace;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(57, 255, 20, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .choice-btn:hover::before {
+            left: 100%;
+        }
+
+        .choice-btn:hover {
+            border-color: var(--neon-green);
+            background: rgba(57, 255, 20, 0.1);
+            transform: translateX(10px);
+            box-shadow: 0 0 30px rgba(57, 255, 20, 0.2);
+        }
+
+        .choice-label {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 18px;
+            letter-spacing: 1px;
+            color: var(--neon-green);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Result Display */
+        .result-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 24px;
+            color: var(--gold);
+            margin-bottom: 15px;
+        }
+
+        .result-text {
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .lesson-box {
+            background: rgba(255, 215, 0, 0.1);
+            border-left: 3px solid var(--gold);
+            padding: 15px 20px;
+            margin-top: 20px;
+        }
+
+        .lesson-label {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .lesson-text {
+            font-size: 13px;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .continue-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--neon-green), #2ecc71);
+            border: none;
+            border-radius: 8px;
+            color: var(--dark-bg);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .continue-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 40px rgba(57, 255, 20, 0.4);
+        }
+
+        /* Start Screen */
+        .start-screen {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .start-screen p {
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .principles {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 40px;
+            text-align: left;
+        }
+
+        .principle {
+            padding: 15px;
+            background: rgba(57, 255, 20, 0.05);
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .principle-icon {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .principle-name {
+            color: var(--neon-green);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .start-btn {
+            padding: 20px 60px;
+            background: linear-gradient(135deg, var(--neon-pink), #c0392b);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 24px;
+            letter-spacing: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(255, 46, 99, 0.5);
+        }
+
+        /* Game Over / Win Screen */
+        .end-screen {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .end-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .end-title.win {
+            color: var(--gold);
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .end-title.lose {
+            color: var(--neon-pink);
+            text-shadow: 0 0 30px rgba(255, 46, 99, 0.5);
+        }
+
+        .final-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .final-stat {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .lessons-learned {
+            text-align: left;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(57, 255, 20, 0.05);
+            border-radius: 8px;
+        }
+
+        .lessons-learned h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            color: var(--neon-green);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .lessons-learned li {
+            margin-bottom: 10px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-label {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-green), var(--gold));
+            transition: width 0.5s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .principles {
+                grid-template-columns: 1fr;
+            }
+
+            .final-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .game-card {
+                padding: 25px;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    
+    <div class="container">
+        <h1 class="game-title">HUSTLE RISE</h1>
+        <p class="subtitle">MASTER THE ENTREPRENEURSHIP MINDSET</p>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-box">
+                <div class="stat-label">Cash</div>
+                <div class="stat-value money" id="cashDisplay">500</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Reputation</div>
+                <div class="stat-value" id="repDisplay">10</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Energy</div>
+                <div class="stat-value" id="energyDisplay">100</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Network</div>
+                <div class="stat-value" id="networkDisplay">5</div>
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-label">JOURNEY PROGRESS</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Game Content Area -->
+        <div id="gameContent">
+            <!-- Start Screen -->
+            <div class="game-card start-screen" id="startScreen">
+                <p>You've just quit your 9-to-5 with $500 in savings and a burning desire to build something of your own. The road ahead is uncertain, but your hustle is unmatched.</p>
+                
+                <div class="principles">
+                    <div class="principle">
+                        <div class="principle-icon">🎯</div>
+                        <div class="principle-name">Calculated Risk</div>
+                        <div>Every decision is a bet. Learn to weigh odds.</div>
+                    </div>
+                    <div class="principle">
+                        <div class="principle-icon">🔄</div>
+                        <div class="principle-name">Pivot Fast</div>
+                        <div>Failure isn't the end—it's data.</div>
+                    </div>
+                    <div class="principle">
+                        <div class="principle-icon">💪</div>
+                        <div class="principle-name">Grind Smart</div>
+                        <div>Energy is finite. Invest it wisely.</div>
+                    </div>
+                    <div class="principle">
+                        <div class="principle-icon">🤝</div>
+                        <div class="principle-name">Network = Net Worth</div>
+                        <div>Relationships open doors money can't.</div>
+                    </div>
+                </div>
+
+                <button class="start-btn" onclick="startGame()">BEGIN YOUR HUSTLE</button>
+            </div>
+
+            <!-- Scenario Screen -->
+            <div class="game-card hidden" id="scenarioScreen">
+                <div class="week-display">
+                    <span class="week-number" id="weekDisplay">WEEK 1</span>
+                </div>
+                <span class="scenario-tag" id="scenarioTag">OPPORTUNITY</span>
+                <h2 class="scenario-title" id="scenarioTitle"></h2>
+                <p class="scenario-text" id="scenarioText"></p>
+                <div class="choices" id="choicesContainer"></div>
+            </div>
+
+            <!-- Result Screen -->
+            <div class="game-card hidden" id="resultScreen">
+                <h3 class="result-title" id="resultTitle"></h3>
+                <p class="result-text" id="resultText"></p>
+                <div class="lesson-box">
+                    <div class="lesson-label">💡 HUSTLER LESSON</div>
+                    <p class="lesson-text" id="lessonText"></p>
+                </div>
+                <button class="continue-btn" id="continueBtn" onclick="nextScenario()">KEEP HUSTLING →</button>
+            </div>
+
+            <!-- End Screen -->
+            <div class="game-card end-screen hidden" id="endScreen">
+                <h2 class="end-title" id="endTitle"></h2>
+                <p id="endMessage"></p>
+                <div class="final-stats">
+                    <div class="final-stat">
+                        <div class="stat-label">Final Cash</div>
+                        <div class="stat-value money" id="finalCash">0</div>
+                    </div>
+                    <div class="final-stat">
+                        <div class="stat-label">Reputation</div>
+                        <div class="stat-value" id="finalRep">0</div>
+                    </div>
+                </div>
+                <div class="lessons-learned" id="lessonsLearned">
+                    <h3>🎓 LESSONS FROM YOUR JOURNEY</h3>
+                    <ul id="lessonsList"></ul>
+                </div>
+                <button class="start-btn" onclick="restartGame()">TRY AGAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            cash: 500,
+            reputation: 10,
+            energy: 100,
+            network: 5,
+            week: 1,
+            scenarioIndex: 0,
+            lessonsCollected: []
+        };
+
+        // Scenarios - Each teaches a hustler mindset principle
+        const scenarios = [
+            {
+                tag: "OPPORTUNITY",
+                title: "THE FIRST GRIFT",
+                text: "A local restaurant owner complains about their outdated website. You could offer to rebuild it, but you've never done this professionally before. They're willing to pay $800.",
+                choices: [
+                    {
+                        label: "Take the job anyway",
+                        text: "Figure it out as you go. Learn by doing.",
+                        effects: { cash: 600, energy: -30, reputation: 5, network: 1 },
+                        result: "You pulled several all-nighters watching YouTube tutorials, but delivered a decent site. The owner is impressed by your hustle.",
+                        lesson: "Imposter syndrome is a luxury you can't afford. Say yes first, figure it out second. Every expert was once a beginner who didn't wait for permission."
+                    },
+                    {
+                        label: "Be honest about your experience",
+                        text: "Tell them you're new but offer a discount.",
+                        effects: { cash: 300, energy: -20, reputation: 8, network: 2 },
+                        result: "They appreciated your honesty and became a long-term supporter. They've already referred you to two friends.",
+                        lesson: "Authenticity builds trust faster than fake confidence. Long-term relationships beat short-term wins. Your reputation is your most valuable currency."
+                    },
+                    {
+                        label: "Decline politely",
+                        text: "You're not ready. Wait until you learn more.",
+                        effects: { cash: 0, energy: 10, reputation: -2, network: 0 },
+                        result: "They hired someone else. Months later, you realize the job wasn't that hard after all.",
+                        lesson: "Perfectionism is procrastination in disguise. While you're getting ready, others are getting started. Done beats perfect."
+                    }
+                ]
+            },
+            {
+                tag: "SETBACK",
+                title: "THE COPYCAT CRISIS",
+                text: "Someone launched an almost identical service to yours but cheaper. Your phone stops ringing. Your first instinct is panic.",
+                choices: [
+                    {
+                        label: "Cut prices to compete",
+                        text: "Match their prices and fight for market share.",
+                        effects: { cash: -100, energy: -20, reputation: -5, network: 0 },
+                        result: "The price war drained your resources. Racing to the bottom is a losing game.",
+                        lesson: "Never compete on price alone—it's a race to the bottom. If you're just like everyone else, you're replaceable. Find what makes you irreplaceable."
+                    },
+                    {
+                        label: "Double down on quality",
+                        text: "Improve your service and charge premium rates.",
+                        effects: { cash: 200, energy: -25, reputation: 10, network: 2 },
+                        result: "Higher-end clients found you. Your competitor attracted bargain hunters—you attracted serious buyers.",
+                        lesson: "Competition validates the market. Let copycats fight over scraps while you own the premium segment. There's always room at the top."
+                    },
+                    {
+                        label: "Pivot to a niche",
+                        text: "Specialize in something they can't easily copy.",
+                        effects: { cash: 150, energy: -15, reputation: 8, network: 3 },
+                        result: "By narrowing your focus, you became the go-to expert in your niche. Specialists command premiums.",
+                        lesson: "The riches are in the niches. When you try to serve everyone, you serve no one well. Find your smallest viable audience and dominate it."
+                    }
+                ]
+            },
+            {
+                tag: "INVESTMENT",
+                title: "THE EQUIPMENT DILEMMA",
+                text: "Better equipment could help you work faster and impress clients. But it costs $400—most of your cash. Your current setup works, just slower.",
+                choices: [
+                    {
+                        label: "Invest in the equipment",
+                        text: "You need to spend money to make money.",
+                        effects: { cash: -400, energy: 20, reputation: 5, network: 0 },
+                        result: "The new tools tripled your output. The investment paid for itself in two weeks.",
+                        lesson: "Strategic investments accelerate growth. The question isn't 'can I afford this?' but 'can I afford NOT to?' Time is your most valuable asset."
+                    },
+                    {
+                        label: "Keep the cash reserve",
+                        text: "Cash flow is king. Don't spend what you don't have to.",
+                        effects: { cash: 50, energy: -10, reputation: 0, network: 0 },
+                        result: "You stayed safe, but watched competitors zoom past you. Sometimes playing it safe is the riskiest move.",
+                        lesson: "Cash reserves matter, but hoarding kills momentum. Calculated risks separate entrepreneurs from employees. Fear of spending often costs more than spending."
+                    },
+                    {
+                        label: "Find a creative alternative",
+                        text: "Borrow, barter, or find used equipment.",
+                        effects: { cash: -100, energy: -5, reputation: 2, network: 2 },
+                        result: "You found a contact selling used equipment for 25% of retail. Your network came through.",
+                        lesson: "Resourcefulness beats resources every time. Hustlers find ways, not excuses. Your network is full of solutions—you just have to ask."
+                    }
+                ]
+            },
+            {
+                tag: "NETWORK",
+                title: "THE INDUSTRY EVENT",
+                text: "There's a networking event tonight with potential clients and partners. Entry is $50. You're exhausted from the week, and part of you wants to just work on your product instead.",
+                choices: [
+                    {
+                        label: "Go and network hard",
+                        text: "Relationships are everything. Push through the fatigue.",
+                        effects: { cash: -50, energy: -25, reputation: 5, network: 8 },
+                        result: "You met a mentor who later introduced you to your biggest client. One conversation changed everything.",
+                        lesson: "Your network determines your net worth. One right connection beats months of cold outreach. Show up even when you don't feel like it—especially then."
+                    },
+                    {
+                        label: "Skip it and grind",
+                        text: "The work won't do itself. Heads down, build.",
+                        effects: { cash: 100, energy: -15, reputation: 0, network: -1 },
+                        result: "You made some progress but missed meeting someone who could have 10x'd your business. Opportunity cost is invisible but real.",
+                        lesson: "Building in isolation is a trap. The best opportunities come through people, not products. Grinding alone only gets you so far."
+                    },
+                    {
+                        label: "Rest and recharge",
+                        text: "You're burned out. Self-care first.",
+                        effects: { cash: 0, energy: 30, reputation: 0, network: 0 },
+                        result: "You woke up refreshed but heard others talking about the connections made. Balance matters, but so does timing.",
+                        lesson: "Rest is productive, but timing matters. Some opportunities don't come twice. Learn to distinguish between needing rest and avoiding discomfort."
+                    }
+                ]
+            },
+            {
+                tag: "CRISIS",
+                title: "THE ANGRY CLIENT",
+                text: "A client is publicly trashing you online over a misunderstanding. Your reputation is taking hits. Other prospects are seeing this.",
+                choices: [
+                    {
+                        label: "Respond publicly with facts",
+                        text: "Set the record straight for everyone to see.",
+                        effects: { cash: 0, energy: -20, reputation: -5, network: -2 },
+                        result: "The public argument made you both look bad. Even when you're right, fighting in public rarely wins.",
+                        lesson: "Never wrestle with a pig—you both get dirty, but the pig likes it. Public arguments have no winners. Protect your energy for building, not defending."
+                    },
+                    {
+                        label: "Reach out privately",
+                        text: "Call them directly. Solve it human to human.",
+                        effects: { cash: -50, energy: -10, reputation: 8, network: 1 },
+                        result: "They calmed down after talking. They even edited their post. Most anger comes from feeling unheard.",
+                        lesson: "Problems that start in public get solved in private. Pick up the phone. Human connection defuses most conflicts—people attack strangers, not friends."
+                    },
+                    {
+                        label: "Ignore and keep moving",
+                        text: "Haters gonna hate. Focus on the work.",
+                        effects: { cash: 0, energy: 5, reputation: -10, network: -3 },
+                        result: "The silence was interpreted as guilt. Sometimes no response IS a response—just not the one you want.",
+                        lesson: "Strategic silence has a place, but not during a crisis. Ignoring problems rarely makes them disappear. Address fires before they spread."
+                    }
+                ]
+            },
+            {
+                tag: "PARTNERSHIP",
+                title: "THE TEMPTING OFFER",
+                text: "Someone wants to partner on a big project. They have connections but want 50% equity for bringing in clients. You'd do all the actual work.",
+                choices: [
+                    {
+                        label: "Accept the partnership",
+                        text: "Access to their network could be worth it.",
+                        effects: { cash: 200, energy: -30, reputation: 5, network: 5 },
+                        result: "They brought one client then disappeared. You did the work; they cashed the checks. Expensive lesson.",
+                        lesson: "Be careful with equity—it's the most expensive currency you have. Sweat equity should match actual sweat. Partnerships need clear deliverables, not just promises."
+                    },
+                    {
+                        label: "Negotiate better terms",
+                        text: "Counter with performance-based compensation.",
+                        effects: { cash: 400, energy: -25, reputation: 8, network: 6 },
+                        result: "They agreed to a commission model. Now they're motivated to perform, and you kept your equity.",
+                        lesson: "Everything is negotiable. Never accept the first offer. Align incentives so everyone wins—commission models keep partners hungry."
+                    },
+                    {
+                        label: "Decline and go solo",
+                        text: "Build your own network. Keep 100% ownership.",
+                        effects: { cash: 100, energy: -20, reputation: 3, network: 2 },
+                        result: "Slower growth, but you own everything. Sometimes the long road is the right road.",
+                        lesson: "Ownership has value beyond money. Being CEO of a smaller empire beats being a passenger in someone else's. Trust your ability to build what you need."
+                    }
+                ]
+            },
+            {
+                tag: "GROWTH",
+                title: "THE SCALING QUESTION",
+                text: "Business is picking up. You could hire help and take on more clients, or stay solo and keep things manageable. Growth means risk.",
+                choices: [
+                    {
+                        label: "Hire and scale",
+                        text: "You can't grow big thinking small.",
+                        effects: { cash: -200, energy: 20, reputation: 10, network: 3 },
+                        result: "Managing people was harder than expected, but revenue tripled. Growing pains are still growth.",
+                        lesson: "Scaling requires letting go of control. You can't do everything yourself forever. Build systems, not just skills. Entrepreneurs build teams."
+                    },
+                    {
+                        label: "Stay lean and solo",
+                        text: "Keep overhead low. Freedom over growth.",
+                        effects: { cash: 300, energy: -10, reputation: 5, network: 0 },
+                        result: "You maintained quality but hit an income ceiling. There are only so many hours in a day.",
+                        lesson: "Solo has limits. Trading time for money doesn't scale. At some point, growth requires leverage—people, systems, or capital."
+                    },
+                    {
+                        label: "Automate first",
+                        text: "Build systems before hiring people.",
+                        effects: { cash: 100, energy: -15, reputation: 7, network: 1 },
+                        result: "Automation handled the repetitive work. When you did hire, they focused on high-value tasks.",
+                        lesson: "Automate before you delegate. Systems are employees that never sleep. Build the machine before you build the team."
+                    }
+                ]
+            },
+            {
+                tag: "DECISION",
+                title: "THE PIVOT MOMENT",
+                text: "Your original idea is making money, but a side project is showing much more potential. Switching focus means abandoning months of work.",
+                choices: [
+                    {
+                        label: "Pivot to the new idea",
+                        text: "Follow the signal. The market is speaking.",
+                        effects: { cash: 300, energy: -20, reputation: 5, network: 4 },
+                        result: "The pivot was scary but right. Six months later, you couldn't imagine having stuck with the old idea.",
+                        lesson: "Sunk costs are sunk. Don't let past investment trap future potential. The market's feedback matters more than your original vision."
+                    },
+                    {
+                        label: "Stick with the original",
+                        text: "You've come too far to quit now.",
+                        effects: { cash: 100, energy: -15, reputation: 2, network: 0 },
+                        result: "Persistence without adaptation is stubbornness. The original idea plateaued while the opportunity window closed.",
+                        lesson: "Persistence is a virtue, but so is adaptability. Knowing when to hold and when to fold separates survivors from statistics."
+                    },
+                    {
+                        label: "Run both in parallel",
+                        text: "Keep options open. Hedge your bets.",
+                        effects: { cash: 100, energy: -35, reputation: 3, network: 2 },
+                        result: "Divided attention meant neither reached full potential. Half-efforts get half-results.",
+                        lesson: "Focus is a force multiplier. Trying to chase two rabbits usually means catching neither. Make a decision and commit fully."
+                    }
+                ]
+            },
+            {
+                tag: "FINAL PUSH",
+                title: "THE BIG OPPORTUNITY",
+                text: "A major player wants to buy your services for their entire organization. This could set you up for the year—but they want an exclusive contract.",
+                choices: [
+                    {
+                        label: "Take the exclusive deal",
+                        text: "Security and scale. Lock in the big win.",
+                        effects: { cash: 2000, energy: -30, reputation: 15, network: 5 },
+                        result: "The contract was demanding but transformative. One yes changed your whole trajectory.",
+                        lesson: "Big opportunities require big commitments. Security isn't always the enemy of growth. Sometimes one whale beats a hundred minnows."
+                    },
+                    {
+                        label: "Negotiate non-exclusive",
+                        text: "Keep doors open. Never put all eggs in one basket.",
+                        effects: { cash: 1000, energy: -20, reputation: 10, network: 8 },
+                        result: "They agreed to modified terms. You got the contract AND kept other options open.",
+                        lesson: "Never accept terms without negotiating. The worst they can say is no. Diversification protects against dependency."
+                    },
+                    {
+                        label: "Decline and stay independent",
+                        text: "Big clients can destroy small businesses. Stay nimble.",
+                        effects: { cash: 200, energy: 10, reputation: 5, network: 3 },
+                        result: "You stayed small and flexible, but watched others level up. Independence has costs too.",
+                        lesson: "Risk aversion is still a risk—the risk of staying small. Sometimes the biggest risk is not taking one. Know when to bet big."
+                    }
+                ]
+            },
+            {
+                tag: "MINDSET",
+                title: "THE BURNOUT WALL",
+                text: "You've been grinding non-stop. Your body aches, your mind is foggy, and you're snapping at everyone. Something has to give.",
+                choices: [
+                    {
+                        label: "Push through it",
+                        text: "Sleep when you're successful. Keep grinding.",
+                        effects: { cash: 200, energy: -40, reputation: -5, network: -2 },
+                        result: "You crashed hard. Missed deadlines, lost a client. Your body doesn't negotiate.",
+                        lesson: "Hustle culture glorifies burnout, but burnout kills businesses. You're not a machine. Sustainable pace beats sporadic sprints."
+                    },
+                    {
+                        label: "Take a strategic break",
+                        text: "Rest is productive. Recharge to come back stronger.",
+                        effects: { cash: -100, energy: 50, reputation: 5, network: 2 },
+                        result: "The break gave you clarity. You came back with better ideas and renewed energy.",
+                        lesson: "Rest is not weakness—it's strategy. The best ideas come from rested minds. Work ON your business, not just IN it."
+                    },
+                    {
+                        label: "Restructure the workload",
+                        text: "Work smarter, not harder. Find what to eliminate.",
+                        effects: { cash: 100, energy: 30, reputation: 8, network: 1 },
+                        result: "You eliminated low-value tasks and focused on what actually moved the needle. Less became more.",
+                        lesson: "80% of results come from 20% of efforts. Busy isn't productive. Ruthlessly eliminate what doesn't matter. Energy management beats time management."
+                    }
+                ]
+            }
+        ];
+
+        // Display functions
+        function updateDisplay() {
+            document.getElementById('cashDisplay').textContent = gameState.cash;
+            document.getElementById('repDisplay').textContent = gameState.reputation;
+            document.getElementById('energyDisplay').textContent = gameState.energy;
+            document.getElementById('networkDisplay').textContent = gameState.network;
+            document.getElementById('weekDisplay').textContent = `WEEK ${gameState.week}`;
+            
+            // Update progress
+            const progress = (gameState.scenarioIndex / scenarios.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+
+            // Color negative values
+            document.getElementById('cashDisplay').classList.toggle('negative', gameState.cash < 0);
+            document.getElementById('energyDisplay').classList.toggle('negative', gameState.energy < 20);
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.game-card').forEach(el => el.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function startGame() {
+            gameState = {
+                cash: 500,
+                reputation: 10,
+                energy: 100,
+                network: 5,
+                week: 1,
+                scenarioIndex: 0,
+                lessonsCollected: []
+            };
+            updateDisplay();
+            document.getElementById('statsBar').classList.remove('hidden');
+            document.getElementById('progressContainer').classList.remove('hidden');
+            showScenario();
+        }
+
+        function showScenario() {
+            if (gameState.scenarioIndex >= scenarios.length) {
+                endGame(true);
+                return;
+            }
+
+            if (gameState.cash <= 0 || gameState.energy <= 0) {
+                endGame(false);
+                return;
+            }
+
+            const scenario = scenarios[gameState.scenarioIndex];
+            
+            document.getElementById('scenarioTag').textContent = scenario.tag;
+            document.getElementById('scenarioTitle').textContent = scenario.title;
+            document.getElementById('scenarioText').textContent = scenario.text;
+            
+            const choicesContainer = document.getElementById('choicesContainer');
+            choicesContainer.innerHTML = '';
+            
+            scenario.choices.forEach((choice, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerHTML = `
+                    <span class="choice-label">${choice.label}</span>
+                    ${choice.text}
+                `;
+                btn.onclick = () => makeChoice(index);
+                choicesContainer.appendChild(btn);
+            });
+
+            showScreen('scenarioScreen');
+        }
+
+        function makeChoice(choiceIndex) {
+            const scenario = scenarios[gameState.scenarioIndex];
+            const choice = scenario.choices[choiceIndex];
+
+            // Apply effects
+            gameState.cash += choice.effects.cash;
+            gameState.reputation += choice.effects.reputation;
+            gameState.energy += choice.effects.energy;
+            gameState.network += choice.effects.network;
+            
+            // Cap values
+            gameState.energy = Math.min(100, Math.max(0, gameState.energy));
+            gameState.reputation = Math.max(0, gameState.reputation);
+            gameState.network = Math.max(0, gameState.network);
+
+            // Store lesson
+            gameState.lessonsCollected.push(choice.lesson);
+
+            // Show result
+            document.getElementById('resultTitle').textContent = choice.label.toUpperCase();
+            document.getElementById('resultText').textContent = choice.result;
+            document.getElementById('lessonText').textContent = choice.lesson;
+
+            updateDisplay();
+            showScreen('resultScreen');
+        }
+
+        function nextScenario() {
+            gameState.scenarioIndex++;
+            gameState.week++;
+            showScenario();
+        }
+
+        function endGame(won) {
+            const endTitle = document.getElementById('endTitle');
+            const endMessage = document.getElementById('endMessage');
+            
+            if (won) {
+                endTitle.textContent = "YOU MADE IT! 🏆";
+                endTitle.className = "end-title win";
+                endMessage.textContent = "From $500 and a dream to a thriving hustle. You've learned the mindset that separates dreamers from doers.";
+            } else {
+                if (gameState.cash <= 0) {
+                    endTitle.textContent = "CASH DEPLETED 💸";
+                    endMessage.textContent = "You ran out of money. But every failure is a lesson. The best entrepreneurs fail forward.";
+                } else {
+                    endTitle.textContent = "BURNED OUT 🔥";
+                    endMessage.textContent = "You pushed too hard without recovery. Sustainable hustle is a marathon, not a sprint.";
+                }
+                endTitle.className = "end-title lose";
+            }
+
+            document.getElementById('finalCash').textContent = gameState.cash;
+            document.getElementById('finalRep').textContent = gameState.reputation;
+
+            // Show lessons learned
+            const lessonsList = document.getElementById('lessonsList');
+            lessonsList.innerHTML = '';
+            
+            // Show unique lessons (max 5)
+            const uniqueLessons = [...new Set(gameState.lessonsCollected)].slice(0, 5);
+            uniqueLessons.forEach(lesson => {
+                const li = document.createElement('li');
+                li.textContent = lesson;
+                lessonsList.appendChild(li);
+            });
+
+            document.getElementById('statsBar').classList.add('hidden');
+            document.getElementById('progressContainer').classList.add('hidden');
+            showScreen('endScreen');
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        // Initial setup
+        document.getElementById('statsBar').classList.add('hidden');
+        document.getElementById('progressContainer').classList.add('hidden');
+    </script>
+</body>
+</html>
